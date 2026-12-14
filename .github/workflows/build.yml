@@ -97,8 +97,6 @@ jobs:
 
       - name: Generate changelog
         run: |
-          set -euo pipefail
-
           NEXT_NUM=${{ steps.package.outputs.next_number }}
           REPO_URL="${{ github.server_url }}/${{ github.repository }}"
 
