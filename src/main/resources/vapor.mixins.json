@@ -1,0 +1,26 @@
+{
+  "required": true,
+  "package": "xyz.lpvproject.vapor.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "client": [
+    "MixinClientPacketListener",
+    "MixinConnection",
+    "MixinEditSignScreen",
+    "MixinGameRenderer",
+    "MixinGui",
+    "MixinKeyboardHandler",
+    "MixinJoinMultiplayerScreen",
+    "MixinLocalPlayer",
+    "MixinMouseHandler",
+    "MixinPacketEncoder",
+    "MixinConnectionVia",
+    "MixinPlayer",
+    "MixinEntity",
+    "MixinMinecraft",
+    "MixinTimer",
+    "MixinUser"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

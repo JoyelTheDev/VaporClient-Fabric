@@ -1,0 +1,111 @@
+plugins {
+    id 'net.fabricmc.fabric-loom-remap' version "${loom_version}"
+    id 'maven-publish'
+    id 'com.gradleup.shadow' version '9.6.1'
+}
+
+version = project.version
+group = project.group
+
+base {
+    archivesName = findProperty('archives_base_name') ?: 'vapor'
+}
+
+repositories {
+    maven { url = "https://repo.viaversion.com" }
+    maven { url = "https://jitpack.io" }
+}
+
+loom {
+    accessWidenerPath = file("src/main/resources/vapor.accesswidener")
+}
+
+configurations {
+    shade {
+        canBeResolved = false
+        canBeConsumed = false
+    }
+    implementation.extendsFrom(shade)
+
+    shadeBundle {
+        extendsFrom(shade)
+        canBeResolved = true
+        canBeConsumed = false
+        exclude group: 'io.netty'
+        exclude group: 'com.google.guava'
+        exclude group: 'com.google.code.gson'
+        exclude group: 'org.slf4j'
+        exclude group: 'org.apache.logging.log4j'
+        exclude group: 'net.java.dev.jna'
+    }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    mappings loom.officialMojangMappings()
+    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+
+    shade 'com.viaversion:viaversion:5.12.3'
+    shade 'com.viaversion:viabackwards:5.12.3'
+    shade 'com.viaversion:viarewind:4.2.0'
+    shade 'com.github.JoyelTheDev:discord-rpc:v1'
+    shade 'org.jetbrains.kotlinx:kotlinx-serialization-json:1.11.0'
+
+    implementation 'org.apache.commons:commons-lang3:3.12.0'
+    implementation 'org.apache.commons:commons-compress:1.21'
+    implementation 'com.google.code.findbugs:jsr305:3.0.2'
+    implementation 'org.checkerframework:checker-qual:3.42.0'
+}
+
+shadow {
+    addShadowJarToAssembleLifecycle = false
+}
+
+shadowJar {
+    configurations = project.configurations.named('shadeBundle').map { [it] }
+    archiveClassifier = 'dev-shadow'
+    destinationDirectory = layout.buildDirectory.dir('devlibs')
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    exclude 'META-INF/*.SF'
+    exclude 'META-INF/*.DSA'
+    exclude 'META-INF/*.RSA'
+}
+
+remapJar {
+    dependsOn shadowJar
+    inputFile.set(shadowJar.archiveFile)
+    archiveClassifier = ''
+}
+
+processResources {
+    def version = project.version
+    inputs.property "version", version
+
+    filesMatching("fabric.mod.json") {
+        expand "version": version
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    it.options.encoding = "UTF-8"
+    it.options.release = 17
+}
+
+java {
+    withSourcesJar()
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+}
+
+jar {
+    archiveClassifier = 'dev'
+    destinationDirectory = layout.buildDirectory.dir('devlibs')
+
+    def projectName = project.name
+    inputs.property "projectName", projectName
+
+    from("LICENSE") {
+        rename { "${it}_$projectName" }
+    }
+}

@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "vapor",
+  "version": "${version}",
+  "name": "Vapor",
+  "description": "Vapor Client",
+  "authors": ["lpvproject"],
+  "contact": {},
+  "license": "MIT",
+  "icon": "assets/vapor/textures/icon/3232.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "xyz.lpvproject.vapor.VaporMod"
+    ]
+  },
+  "mixins": [
+    "vapor.mixins.json"
+  ],
+  "accessWidener": "vapor.accesswidener",
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "fabric-api": "*",
+    "minecraft": "~1.19.2"
+  }
+}
